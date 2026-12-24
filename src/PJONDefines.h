@@ -320,15 +320,15 @@ struct PJONTools {
     #endif
     if(info.rx.id == PJON_BROADCAST) info.header &= ~(PJON_ACK_REQ_BIT);
     uint16_t new_length = length + packet_overhead(info.header);
-    bool extended_length = info.header & PJON_EXT_LEN_BIT;
     if(new_length > 15 && !(info.header & PJON_CRC_BIT)) {
       info.header |= PJON_CRC_BIT;
       new_length = (uint16_t)(length + packet_overhead(info.header));
     }
-    if(new_length > 255 && !extended_length) {
+    if(new_length > 255 && !(info.header & PJON_EXT_LEN_BIT)) {
       info.header |= PJON_EXT_LEN_BIT;
       new_length = (uint16_t)(length + packet_overhead(info.header));
     }
+    bool extended_length = info.header & PJON_EXT_LEN_BIT;
     if(new_length >= PJON_PACKET_MAX_LENGTH) return new_length;
     destination[index++] = info.rx.id;
     destination[index++] = (uint8_t)info.header;
